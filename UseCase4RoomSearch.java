@@ -1,5 +1,7 @@
 import java.util.HashMap;
 import java.util.Map;
+
+
 class RoomInventory {
 
     private Map<String, Integer> roomAvailability;
@@ -18,15 +20,8 @@ class RoomInventory {
     public Map<String, Integer> getRoomAvailability() {
         return roomAvailability;
     }
-
-    public void updateAvailability(String roomType, int count) {
-        if (roomAvailability.containsKey(roomType)) {
-            roomAvailability.put(roomType, count);
-        } else {
-            System.out.println("Room type not found: " + roomType);
-        }
-    }
 }
+
 
 class Room {
 
@@ -59,30 +54,61 @@ class Room {
     }
 }
 
-public class UseCase3InventorySetup {
+
+class SearchService {
+
+    private RoomInventory inventory;
+    private Map<String, Room> rooms;
+
+    public SearchService(RoomInventory inventory, Map<String, Room> rooms) {
+        this.inventory = inventory;
+        this.rooms = rooms;
+    }
+
+
+    public void searchAvailableRooms() {
+
+        System.out.println("Available Rooms:\n");
+
+        Map<String, Integer> availability = inventory.getRoomAvailability();
+
+        for (String roomType : rooms.keySet()) {
+
+            int availableCount = availability.get(roomType);
+
+            // Defensive check: show only available rooms
+            if (availableCount > 0) {
+                Room room = rooms.get(roomType);
+
+                System.out.println(roomType + ":");
+                System.out.println("Beds: " + room.getBeds());
+                System.out.println("Size: " + room.getSize() + " sqft");
+                System.out.println("Price per night: " + room.getPrice());
+                System.out.println("Available Rooms: " + availableCount);
+                System.out.println();
+            }
+        }
+    }
+}
+
+public class UseCase4RoomSearch {
 
     public static void main(String[] args) {
 
+        // Initialize inventory
         RoomInventory inventory = new RoomInventory();
 
+        // Create room domain objects
         Map<String, Room> rooms = new HashMap<>();
 
         rooms.put("Single Room", new Room("Single Room", 1, 250, 1500.0));
         rooms.put("Double Room", new Room("Double Room", 2, 400, 2500.0));
         rooms.put("Suite Room", new Room("Suite Room", 3, 750, 5000.0));
 
-        System.out.println("Hotel Room Inventory Status\n");
+        // Search service (read-only access)
+        SearchService searchService = new SearchService(inventory, rooms);
 
-        for (String roomType : rooms.keySet()) {
-            Room room = rooms.get(roomType);
-            int available = inventory.getRoomAvailability().get(roomType);
-
-            System.out.println(roomType + ":");
-            System.out.println("Beds: " + room.getBeds());
-            System.out.println("Size: " + room.getSize() + " sqft");
-            System.out.println("Price per night: " + room.getPrice());
-            System.out.println("Available Rooms: " + available);
-            System.out.println();
-        }
+        // Perform search
+        searchService.searchAvailableRooms();
     }
 }
